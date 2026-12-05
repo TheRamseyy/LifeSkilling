@@ -11,9 +11,10 @@ var REPO="TheRamseyy/LifeSkilling",GH="https://api.github.com/repos/"+REPO;
 var KINDS={fix:"Fix something wrong",feature:"Add or change a feature",data:"Correct or add game data",text:"Change wording or layout"};
 
 // The prompt a collaborator pastes into Claude Code, with the house rules from CLAUDE.md in short.
-function prompt(f){
+// own: the owner (Ramsey) changing his own site: straight to main, no "(by name)"; otherwise a collaborator's pull request
+function prompt(f,own){
   var branch=(f.name||"me").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"/"+(f.what||"change").toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,40).replace(/^-|-$/g,"");
-  return ["You are helping "+(f.name||"a collaborator")+" propose a change to the Aeternum Crafting website (https://github.com/"+REPO+", live at https://theramseyy.github.io/LifeSkilling/).",
+  return [(own?"You are helping "+(f.name||"me")+", who owns and runs it, make a change to my Aeternum Crafting website":"You are helping "+(f.name||"a collaborator")+" propose a change to the Aeternum Crafting website")+" (https://github.com/"+REPO+", live at https://theramseyy.github.io/LifeSkilling/).",
     "",
     "What I want: "+(f.what||"(describe the change)"),
     "Type: "+(KINDS[f.kind]||f.kind),
@@ -21,14 +22,14 @@ function prompt(f){
     f.why?"Why / source to check against: "+f.why:"",
     "",
     "Rules (read CLAUDE.md in the repo first; it has the full rules):",
-    "- Work on a new branch called "+branch+". Never push to main: Ramsey reviews and merges.",
+    own?"- This is my site: commit to main and push when it is done and checked.":"- Work on a new branch called "+branch+". Never push to main: Ramsey reviews and merges.",
     "- Plain HTML, CSS and JavaScript, no frameworks or build step, no new libraries. Keep the existing structure (js/pages one file per page, js/lib logic without page code).",
     "- Escape all text put into the page. No inline scripts or onclick attributes (the site's security policy blocks them). No secrets.",
     "- Game numbers come from the game files (tools/ scripts); mark anything unconfirmed with App.unsure(\"why\").",
-    "- Add one line to js/pages/changelog.js under today's date that ends with (by "+(f.name||"your name")+").",
+    own?"- Add one plain-English line about the change to js/pages/changelog.js under today's date.":"- Add one line to js/pages/changelog.js under today's date that ends with (by "+(f.name||"your name")+").",
     "- Change the ?v= tag in index.html so browsers load the new files.",
     "- Run the site locally (python -m http.server 8765, then open http://localhost:8765/) and check the pages you changed, on a phone-sized window too. Run the tests in tests/ if you touched js/lib or data.",
-    "- Commit with a plain-English message, push the branch, and open a pull request that says what changed and how you checked it.",
+    own?"- Commit with a plain-English message and push.":"- Commit with a plain-English message, push the branch, and open a pull request that says what changed and how you checked it.",
     "",
     "Make the smallest change that does the job, and tell me in plain English what you changed and what to look at."].filter(function(l,i,a){return l!==""||a[i-1]!==""}).join("\n");
 }
@@ -89,13 +90,13 @@ App.page("admin",{title:"Admin panel",render:function(root){
     }
     if(tab==="req"){
       if(!req.name){var u=A.user(),m=(u&&u.user_metadata)||{};req.name=m.custom_claims&&m.custom_claims.global_name||m.full_name||m.name||""}
-      h+='<p class="muted">Describe the change, then copy the prompt into Claude Code (or another AI coding tool) in your copy of the repo. It makes the change on its own branch and opens a pull request for Ramsey to review. Ideas or problems you do not want to code yourself go in <a href="#/data/feedback">Suggest or report</a> instead.</p>';
+      h+='<p class="muted">'+(owner()?'Describe the change, then copy the prompt into Claude Code in your copy of the repo. As the owner, your change goes straight to the live site once it is checked.':'Describe the change, then copy the prompt into Claude Code (or another AI coding tool) in your copy of the repo. It makes the change on its own branch and opens a pull request for Ramsey to review.')+' Ideas or problems you do not want to code yourself go in <a href="#/data/feedback">Suggest or report</a> instead.</p>';
       h+='<form class="card glass fb" id="req"><label>Your name (goes in the changelog)<input name="who" maxlength="40" value="'+esc(req.name)+'"></label>'+
         '<fieldset class="pick"><legend>Type of change</legend><div class="chips">'+Object.keys(KINDS).map(function(k){return '<label><input type="radio" name="kind" value="'+k+'"'+(req.kind===k?' checked':'')+'><span>'+KINDS[k]+'</span></label>'}).join("")+'</div></fieldset>'+
         '<label>What do you want to change?<textarea name="what" rows="4" maxlength="2000" placeholder="e.g. On the Mining gear page, show the respawn time next to each node.">'+esc(req.what||"")+'</textarea></label>'+
         '<label>Which page? <span class="muted">(optional)</span><input name="page" maxlength="200" value="'+esc(req.page||"")+'" placeholder="e.g. Gather > Gathering gear by level"></label>'+
         '<label>Why, or a source to check against <span class="muted">(optional)</span><textarea name="why" rows="2" maxlength="1000">'+esc(req.why||"")+'</textarea></label></form>';
-      var text=prompt(req),lines=text.split("\n").length;
+      var text=prompt(req,owner()),lines=text.split("\n").length;
       h+='<section class="card glass"><h2>Prompt to copy <span class="act"><button type="button" class="sm" data-act="copy">Copy</button></span></h2><pre class="prompt" id="ptext">'+esc(text)+'</pre><p class="muted" id="cmsg">'+lines+' lines. Paste it into Claude Code opened in your copy of the repo.</p></section>';
       h+='<details class="card glass"><summary><b>First time? How to get set up</b></summary><ol class="steps-how"><li>Accept the GitHub collaborator invite from your email.</li><li>Install <a href="https://desktop.github.com/" target="_blank" rel="noopener">GitHub Desktop</a> and clone <code>'+REPO+'</code>.</li><li>Install <a href="https://claude.com/claude-code" target="_blank" rel="noopener">Claude Code</a> and open it in that folder.</li><li>Paste the prompt. It works on its own branch and opens a pull request.</li><li>Ramsey sees it under Pull requests, checks it and merges it. Then it is live.</li></ol></details>';
       root.innerHTML=h;return;
@@ -120,7 +121,7 @@ App.page("admin",{title:"Admin panel",render:function(root){
   root.addEventListener("input",function(e){
     var f=e.target.form;if(!f||f.id!=="req")return;
     req={name:f.who.value.trim(),kind:f.kind.value,what:f.what.value.trim(),page:f.page.value.trim(),why:f.why.value.trim()};
-    var t=prompt(req);root.querySelector("#ptext").textContent=t;root.querySelector("#cmsg").textContent=t.split("\n").length+" lines. Paste it into Claude Code opened in your copy of the repo.";
+    var t=prompt(req,owner());root.querySelector("#ptext").textContent=t;root.querySelector("#cmsg").textContent=t.split("\n").length+" lines. Paste it into Claude Code opened in your copy of the repo.";
   });
   root.addEventListener("click",function(e){
     var t=e.target.closest("[data-tab]");if(t){tab=t.dataset.tab;if(tab==="status"&&!stat)loadStatus();else if(tab==="prs"&&!prs)loadPRs();else draw();return}
