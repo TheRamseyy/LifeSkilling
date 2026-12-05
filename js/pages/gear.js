@@ -124,6 +124,15 @@ function draw(root,skill,G){
   h+='<section class="card" aria-labelledby="h-bis"><h2 id="h-bis">Endgame best in slot</h2><p class="muted" style="margin:-6px 0 14px">The strongest pieces in the game files, mostly at top gear score. A long-term goal, not what you need to start.</p><div class="doll">';
   h+=slotCard("tool","Tool",bt,fish?"":(bt?"Speed "+bt.sp:""),bt&&bt.pk.length?'<ul class="perks">'+bt.pk.map(function(p){return '<li>'+esc(p[2])+'</li>'}).join("")+'</ul>':"");
   SLOTS.forEach(function(s){var w=bestWear(wear,s);h+=slotCard(s.toLowerCase(),s,w,w&&w.pk.length?w.pk.map(shortPerk).join("<br>"):"")});
+  // the highest gear score tool is not always the best gatherer (Ethereal tools: 725, but slower and lost on death)
+  var topGs=tools.slice().sort(function(a,b){return b.gs-a.gs||b.sp-a.sp})[0];
+  if(topGs&&bt&&topGs.gs>bt.gs){
+    var dod=topGs.pk.some(function(p){return /drop on death/i.test(p[2])});
+    h+='<div class="hint card glass"><b>Highest gear score: '+link(topGs)+' (GS '+topGs.gs+')</b><p class="muted" style="margin:6px 0 0">'+
+      (topGs.pk.length?esc(topGs.pk.map(function(p){return p[2]}).join(" "))+' ':'')+
+      'It is not ranked first because '+esc(bt.n)+' gathers faster (speed '+bt.sp+' against '+topGs.sp+')'+(bt.pk.length?' and always has its '+esc(low)+' perks':'')+(dod?', and the '+esc(topGs.n)+' is dropped when you die':'')+'. Take it when you want the special materials it unlocks.'+
+      (dod?App.unsure("Drop on Death is the game’s own wording on this tool. Whether it applies everywhere on Project Azoth is not confirmed."):'')+'</p></div>';
+  }
   h+='<div class="core" aria-hidden="true"></div></div><p class="note">Tools are ranked by speed, then their listed perks. Clothing by the size of its '+esc(low)+' perks. Empty slots have no '+esc(low)+' item in the files.</p></section>';
 
   // Full lists as tables
