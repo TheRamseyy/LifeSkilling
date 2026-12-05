@@ -5,7 +5,7 @@ var esc=App.esc,DEFAULT="craft/calculator";
 // Pages register themselves: App.page("data/about", {title, needsData, render(el, param)})
 App.page=function(route,def){App.pages[route]=def};
 // Section colours (match --c-* in css/tokens.css) and a second colour for the sky
-var SEC={craft:["#5CE1E6","#B9A4FF"],gather:["#A6D97A","#5CE1E6"],gear:["#F2B45A","#FF8A5C"],data:["#F48FB1","#B9A4FF"],builds:["#FF7A7A","#F2B45A"],admin:["#C9A7FF","#5CE1E6"]};
+var SEC={craft:["#5CE1E6","#B9A4FF"],gather:["#A6D97A","#5CE1E6"],gear:["#F2B45A","#FF8A5C"],data:["#F48FB1","#B9A4FF"],builds:["#FF7A7A","#F2B45A"],admin:["#C9A7FF","#5CE1E6"],legal:["#9AA7C7","#B9A4FF"]};
 // A page can give itself its own colour (a skill page, for example)
 App.accent=function(a,b){document.body.style.setProperty("--accent",a);App.sky.tint(a,b||a)};
 
@@ -24,9 +24,6 @@ function renderMenu(cur){
       return '<a href="#/'+it.route+'"'+(it.route===cur||cur.indexOf(it.route+"/")===0?' aria-current="page"':'')+'>'+esc(it.label)+'</a>';
     }).join("");
   }).join("")+'<p class="side-foot">Data from game files, not verified on Azoth.</p>';
-  // phones: the menu is a sideways strip, so bring the current page into view
-  var side=document.getElementById("side"),cur2=side.querySelector("[aria-current]");
-  if(cur2&&side.scrollWidth>side.clientWidth)side.scrollLeft=cur2.offsetLeft-side.clientWidth/2+cur2.offsetWidth/2;
 }
 var seq=0;
 function go(){

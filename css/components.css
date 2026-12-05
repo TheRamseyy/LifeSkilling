@@ -470,7 +470,7 @@ h1 .savebtn{vertical-align:middle;font:600 .85rem var(--body);margin-left:8px}
 .saved b{display:block}
 .saved .act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .saved .act input{width:70px;margin-left:6px}
-@media (max-width:620px){button.discord{padding:6px 10px;font-size:.8rem}.acct .who span{display:none}}
+@media (max-width:620px){button.discord{padding:6px 10px;font-size:.8rem}.acct .who span,.acct .dwide{display:none}}
 /* Noxie's build planner */
 .noxie{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between}
 .noxie h2{margin:0 0 6px}
@@ -528,3 +528,4 @@ pre.prompt{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--deep);bo
 .rm p{margin:4px 0}
 .rmnote{font-size:.88rem;border-left:2px solid var(--accent);padding-left:8px}
 .rmdate{display:block;font-size:.78rem;margin-top:2px}
+.legal h3{margin:22px 0 6px;font-size:1.02rem}

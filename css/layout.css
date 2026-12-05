@@ -24,6 +24,10 @@
 .side .soon{color:var(--mute);opacity:.55;font-size:.88rem;cursor:default}
 .side .soon small{font-size:.68rem;margin-left:6px;opacity:.9}
 .side .side-foot{margin:26px 12px 0;font-size:.76rem;color:var(--mute);line-height:1.45}
+.menubtn{display:none;place-items:center;width:40px;height:40px;padding:0;border-radius:10px;border:1px solid var(--line2);background:rgba(15,20,38,.7);color:var(--mist);cursor:pointer;flex:none}
+.menubtn svg{width:22px;height:22px}
+.legal-link{color:var(--mute);text-decoration:none;font-size:.9rem;white-space:nowrap}
+.legal-link:hover{color:var(--mist)}
 
 .wrap{max-width:2400px;padding:26px 36px 80px;min-width:0;view-transition-name:main}
 
@@ -42,14 +46,15 @@
   .gsearch{max-width:none;flex-basis:100%;order:3}
   .gsearch kbd{display:none}
   .shell{display:block}
-  .side{position:sticky;top:var(--hdr,104px);z-index:15;max-height:none;display:flex;gap:2px;align-items:center;overflow-x:auto;padding:6px 12px;background:rgba(20,26,46,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(61,74,112,.55);scrollbar-width:none}
-  .side h3{margin:0 4px 0 12px;white-space:nowrap;font-size:.72rem}
-  .side h3:first-child{margin-left:0}
-  .side a,.side .soon{white-space:nowrap;padding:6px 10px;font-size:.88rem}
-  .side a[aria-current=page]::before{left:10px;right:10px;top:auto;bottom:0;width:auto;height:2px}
-  .side .side-foot{display:none}
+  /* the menu slides out from the left when the menu button is pressed */
+  .side{position:fixed;top:0;left:0;bottom:0;z-index:40;width:min(300px,86vw);max-height:none;padding:18px 12px 30px;overflow-y:auto;background:rgba(16,21,38,.97);border-right:1px solid rgba(61,74,112,.6);box-shadow:8px 0 30px rgba(0,0,0,.45);transform:translateX(-105%);transition:transform .28s var(--ease),visibility 0s linear .28s;visibility:hidden}
+  body.menu-open .side{transform:none;visibility:visible;transition-delay:0s}
+  .scrim{position:fixed;inset:0;z-index:35;background:rgba(5,8,16,.55);backdrop-filter:blur(2px)}
+  body.menu-open{overflow:hidden}
   .wrap{padding:18px 14px 60px}
-  html{scroll-padding-top:150px}
+  html{scroll-padding-top:120px}
+  .menubtn{display:grid}
+  .legal-link{display:none}
 }
 
 /* Page change: content cross-fades while header and menu stay put */

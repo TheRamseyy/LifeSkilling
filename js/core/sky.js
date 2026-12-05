@@ -88,7 +88,9 @@ var loc=gl.getAttribLocation(pr,"p");gl.enableVertexAttribArray(loc);gl.vertexAt
 var U={res:gl.getUniformLocation(pr,"res"),t:gl.getUniformLocation(pr,"t"),c1:gl.getUniformLocation(pr,"c1"),c2:gl.getUniformLocation(pr,"c2")};
 document.documentElement.classList.add("has-sky");
 
-var SCALE=.5;// render size relative to the screen; the soft look hides the low resolution
+// render size relative to the screen (the soft look hides the low resolution): lower on phones, and lowered
+// further if the device cannot keep up (see frame())
+var SCALE=innerWidth<820?.4:.5,fN=0,fSum=0,fPrev=0;
 function size(){cv.width=Math.max(160,Math.round(innerWidth*SCALE));cv.height=Math.max(120,Math.round(innerHeight*SCALE));gl.viewport(0,0,cv.width,cv.height);draw(last)}
 function rgb(hex){var n=parseInt(hex.slice(1),16);return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]}
 var cur=[rgb("#5CE1E6"),rgb("#B9A4FF")],from=null,goal=null,t0=0,DUR=1200;// colour fade: from -> goal over DUR ms
@@ -106,7 +108,10 @@ function draw(ms){
   gl.drawArrays(gl.TRIANGLES,0,3);
 }
 function frame(ms){
-  raf=0;if(document.hidden)return;
+  raf=0;if(document.hidden){fPrev=0;return}
+  // if frames keep arriving slowly (under ~40 a second), the device is struggling: draw at a lower resolution
+  if(fPrev&&ms-fPrev<250){fSum+=ms-fPrev;if(++fN===90){if(fSum/fN>25&&SCALE>.26){SCALE=Math.max(.25,SCALE*.75);size()}fN=0;fSum=0}}
+  fPrev=ms;
   // every frame while the colour changes, otherwise about 30 frames a second to save battery
   if(goal||ms-prevT>=33){prevT=ms;last=ms;draw(ms)}
   if(!reduce||goal)raf=requestAnimationFrame(frame);
