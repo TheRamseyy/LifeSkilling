@@ -67,7 +67,7 @@ App.page("admin",{title:"Admin panel",render:function(root){
       '<p class="muted">From '+esc(s.author_name||"someone")+', '+esc(App.SUB.date(s.created_at))+(s.page?', page: '+esc(s.page):'')+'</p>'+
       (s.body?'<p class="subbody">'+esc(s.body)+'</p>':'')+(s.links&&s.links.length?'<p>'+App.SUB.links(s.links)+'</p>':'')+
       (o?'<div class="subedit"><label>Status <select data-f="status">'+Object.keys(App.SUB.status).map(function(k){return '<option value="'+k+'"'+(k===s.status?' selected':'')+'>'+App.SUB.status[k]+'</option>'}).join("")+'</select></label>'+
-        '<label><input type="checkbox" data-f="public"'+(s.public?' checked':'')+'> Show on the public roadmap</label>'+
+        '<label><input type="checkbox" data-f="public"'+(s.public?' checked':'')+'> Show publicly (Roadmap and issues page, without the sender’s name)</label>'+
         '<label class="wide">Reply (the sender sees it)<textarea data-f="admin_note" rows="2" maxlength="2000">'+esc(s.admin_note||"")+'</textarea></label>'+
         '<div class="act"><button type="button" class="sm" data-act="save">Save</button><button type="button" class="sm" data-act="del">Delete</button><span class="muted" data-msg></span></div></div>'
       :(s.admin_note?'<p class="muted">Reply: '+esc(s.admin_note)+'</p>':''))+'</article>';

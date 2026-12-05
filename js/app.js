@@ -7,7 +7,7 @@ App.menu=[
   {label:"Gather",items:[{label:"Materials and nodes",soon:1},{route:"gather/gear",label:"Gathering gear by level"},{route:"gather/runs",label:"Run planner"},{route:"gather/drops",label:"Where gear drops"}]},
   {label:"Gear",items:[{route:"gear/tools",label:"Tools"},{route:"gear/attributes",label:"Attributes"},{route:"gear/perks",label:"Tool perks"}]},
   {label:"Builds",items:[{route:"builds/noxie",label:"Noxie’s build planner"}]},
-  {label:"Data",items:[{route:"data/about",label:"About the data"},{route:"data/limits",label:"Known limits"},{route:"data/changelog",label:"Changelog"},{route:"data/feedback",label:"Suggest or report"}]},
+  {label:"Data",items:[{route:"data/about",label:"About the data"},{route:"data/limits",label:"Known limits"},{route:"data/changelog",label:"Changelog"},{route:"data/roadmap",label:"Roadmap and issues"},{route:"data/feedback",label:"Suggest or report"}]},
   {label:"Admin",items:[{route:"admin",label:"Admin panel",admin:1}]}
 ];
 

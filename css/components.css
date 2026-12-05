@@ -517,3 +517,14 @@ pre.prompt{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--deep);bo
 .steps-how{margin:10px 0 0;padding-left:20px}
 .steps-how li{margin:4px 0}
 .prose .by{font-size:.75rem;margin-left:4px;color:var(--accent)}
+/* Roadmap and issues */
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;align-items:start}
+.board .col{margin:0;border-top:3px solid currentColor}
+.board .col h3{margin:0 0 8px;font-size:1rem;color:currentColor}
+.board .col h3 small{opacity:.7}
+.board ul,.issues{list-style:none;padding:0;margin:0}
+.rm{padding:8px 0;border-top:1px solid var(--line);color:var(--mist)}
+.rm:first-child{border-top:0}
+.rm p{margin:4px 0}
+.rmnote{font-size:.88rem;border-left:2px solid var(--accent);padding-left:8px}
+.rmdate{display:block;font-size:.78rem;margin-top:2px}
