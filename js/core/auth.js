@@ -5,7 +5,7 @@
 (function(){
 "use strict";
 var esc=App.esc,S=App.state,C=App.SUPABASE||{},ON=!!(C.url&&C.key),KEY="nwapp.session";
-var session=null,user=null;
+var session=null,user=null,role=null;
 S.saved=Array.isArray(S.saved)?S.saved:[];
 
 function base(){return C.url.replace(/\/+$/,"")}
@@ -74,9 +74,13 @@ document.addEventListener("click",function(e){
 });
 
 // Header: sign in, or who you are
-App.auth={on:ON,user:function(){return user},
+// tell the menu and the open page that sign-in or role changed
+function changed(){if(App.refreshMenu)App.refreshMenu();if(App.onSaved)App.onSaved();if(App.onAuth)App.onAuth()}
+App.auth={on:ON,user:function(){return user},role:function(){return role},
+  // a Supabase REST call as the signed-in person (or as a visitor when signed out)
+  api:function(path,opt){return (session?ready():Promise.resolve()).then(function(){return call(path,opt)})},
   signIn:function(){location.href=base()+"/auth/v1/authorize?provider=discord&redirect_to="+encodeURIComponent(location.origin+location.pathname)},
-  signOut:function(){var s=session;store(null);user=null;draw();if(App.onSaved)App.onSaved();if(s)fetch(base()+"/auth/v1/logout",{method:"POST",headers:{apikey:C.key,Authorization:"Bearer "+s.at}}).catch(function(){})}};
+  signOut:function(){var s=session;store(null);user=null;role=null;draw();changed();if(s)fetch(base()+"/auth/v1/logout",{method:"POST",headers:{apikey:C.key,Authorization:"Bearer "+s.at}}).catch(function(){})}};
 function name(u){var m=(u&&u.user_metadata)||{};return m.custom_claims&&m.custom_claims.global_name||m.full_name||m.name||m.user_name||"Signed in"}
 function avatar(u){var a=u&&u.user_metadata&&u.user_metadata.avatar_url;return /^https:\/\/cdn\.discordapp\.com\//.test(a||"")?a:""}
 function draw(){
@@ -94,6 +98,8 @@ session=ON?load():null;
 draw();
 if(ON&&session){
   ready().then(function(){return call("/auth/v1/user")}).then(function(u){user=u;draw();
+      // admin role, if any (checked inside Supabase; see docs/admin-setup.md)
+      call("/rest/v1/rpc/my_role",{method:"POST",body:{}}).then(function(r){role=r||null},function(){role=null}).then(changed);
       return pull().catch(function(e){App.syncNote="Could not load your online saves ("+e.message+"). Your saves on this device still work.";if(App.onSaved)App.onSaved()})})
     .catch(function(e){if(!user){store(null);draw()}App.syncNote="Could not reach the sign-in service ("+e.message+").";if(App.onSaved)App.onSaved()});
 }

@@ -37,6 +37,10 @@
    (Supabase > Project Settings > API keys; Discord > OAuth2 > Reset Secret).
 5. **Who can change the site**: on GitHub, repository **Settings > Collaborators**, only add people you trust.
 
+## Admins and collaborators
+
+Who is an admin is stored in Supabase (table `admins`, by Discord ID) and checked there, so hiding the menu entry is not the only protection. Collaborators can read the admin panel but only you can change things; their code changes need your approval on GitHub. See `admin-setup.md`.
+
 ## Cloudflare and Render: not needed
 
 - **Cloudflare** sits in front of a site on your own domain name to filter attacks. GitHub Pages already serves

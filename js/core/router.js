@@ -5,7 +5,7 @@ var esc=App.esc,DEFAULT="craft/calculator";
 // Pages register themselves: App.page("data/about", {title, needsData, render(el, param)})
 App.page=function(route,def){App.pages[route]=def};
 // Section colours (match --c-* in css/tokens.css) and a second colour for the sky
-var SEC={craft:["#5CE1E6","#B9A4FF"],gather:["#A6D97A","#5CE1E6"],gear:["#F2B45A","#FF8A5C"],data:["#F48FB1","#B9A4FF"],builds:["#FF7A7A","#F2B45A"]};
+var SEC={craft:["#5CE1E6","#B9A4FF"],gather:["#A6D97A","#5CE1E6"],gear:["#F2B45A","#FF8A5C"],data:["#F48FB1","#B9A4FF"],builds:["#FF7A7A","#F2B45A"],admin:["#C9A7FF","#5CE1E6"]};
 // A page can give itself its own colour (a skill page, for example)
 App.accent=function(a,b){document.body.style.setProperty("--accent",a);App.sky.tint(a,b||a)};
 
@@ -17,7 +17,9 @@ function parse(){
 }
 function renderMenu(cur){
   document.getElementById("side").innerHTML=App.menu.map(function(g){
-    return '<h3 style="--c:var(--c-'+g.label.toLowerCase()+')">'+esc(g.label)+'</h3>'+g.items.map(function(it){
+    var items=g.items.filter(function(it){return !it.admin||(App.auth&&App.auth.role())});// admin pages only for admins
+    if(!items.length)return "";
+    return '<h3 style="--c:var(--c-'+g.label.toLowerCase()+')">'+esc(g.label)+'</h3>'+items.map(function(it){
       if(it.soon)return '<span class="soon" aria-disabled="true">'+esc(it.label)+'<small>soon</small></span>';
       return '<a href="#/'+it.route+'"'+(it.route===cur||cur.indexOf(it.route+"/")===0?' aria-current="page"':'')+'>'+esc(it.label)+'</a>';
     }).join("");
@@ -52,6 +54,7 @@ main.replaceChildren(el);window.scrollTo(0,0);var h=el.querySelector("h1");if(h&
     App.loadData().then(show,function(e){if(my===seq)main.innerHTML='<h1>Could not load data</h1><p class="err">'+esc(e.message)+' did not load. Check your connection and reload the page.</p>'});
   }else show();
 }
+App.refreshMenu=function(){renderMenu(parse().route)};
 App.go=function(route){location.hash="#/"+route};
 App.start=function(){window.addEventListener("hashchange",go);go()};
 })();
