@@ -137,3 +137,17 @@ They need GitHub accounts.
 
 Now Noxie and Giz can push to their own branches and open a pull request. GitHub shows every file changed and
 the lines added and removed. Nothing goes live until you click **Approve** and **Merge**.
+
+## 4. How Noxie and Giz send a change (and how you review it)
+
+1. In the admin panel, **Request a change**: they describe what they want, and the page writes a prompt with
+   the project rules (own branch, changelog line ending `(by Name)`, `?v=` tag, test locally). **Copy** it.
+2. They paste it into Claude Code opened in their copy of the repo. It makes the change on its own branch and
+   opens a pull request. GitHub fills in a checklist (`.github/pull_request_template.md`).
+3. You see it in the admin panel under **Pull requests**, with lines added and removed. Click it to see every
+   file, red for removed and green for added. Approve and **Merge** on GitHub to put it live; close it to refuse.
+4. Their changelog line shows their name as a badge on the Changelog page.
+
+To try a change before merging: on the pull request page, **Code > Download ZIP** of their branch (or check
+it out in GitHub Desktop), then run `python -m http.server 8765` in that folder and open
+http://localhost:8765/.

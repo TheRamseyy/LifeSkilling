@@ -1,7 +1,7 @@
 // Data > Changelog. Add new entries at the top.
 App.page("data/changelog",{title:"Changelog",render:function(root){
   var log=[
-    ["5 Dec 2026",["Suggest or report (Data menu): send an idea, a problem or a data source to check against, and see what happened to it.","Admin panel for the people who run the site: every submission with status and replies, and the live status of GitHub, Supabase and Discord."]],
+    ["5 Dec 2026",["Admin panel: pull requests waiting for review with lines added and removed, and a Request a change tab that writes the prompt for collaborators to copy. Changes by collaborators show their name in this changelog.","Suggest or report (Data menu): send an idea, a problem or a data source to check against, and see what happened to it.","Admin panel for the people who run the site: every submission with status and replies, and the live status of GitHub, Supabase and Discord."]],
     ["28 Nov 2026",["The recipe chart is replaced by a crafting plan you read top to bottom: what to gather and buy (grouped by skill), then each crafting step as cards showing what to make, how many crafts, where, and what it needs. No more lines; hover what a card needs to see where it comes from.","Refining reagents (flux, sandpaper, tannin, solvent, wireweave) now count as bought by default, which also fixes a loop where Obsidian Flux and Obsidian Sandpaper each needed the other. Press “Craft it” to make them yourself."]],
     ["28 Nov 2026",["New Builds section: Noxie’s build planner, what it covers and a link to open it."]],
     ["28 Nov 2026",["Security: the site now tells browsers to run only its own scripts and to talk only to itself and the sign-in service, and saved lists are capped at 1000 items."]],
@@ -30,5 +30,7 @@ App.page("data/changelog",{title:"Changelog",render:function(root){
   ];
   // one heading per day: merge entries that share a date, newest first as listed
   var days=[];log.forEach(function(e){var d=days[days.length-1];if(d&&d[0]===e[0])d[1]=d[1].concat(e[1]);else days.push([e[0],e[1].slice()])});
-  root.innerHTML='<div class="prose"><h1>Changelog</h1>'+days.map(function(e){return '<h2>'+App.esc(e[0])+'</h2><ul>'+e[1].map(function(t){return '<li>'+App.esc(t)+'</li>'}).join("")+'</ul>'}).join("")+'</div>';
+  // a line ending "(by Name)" was made by a collaborator: show the name as a badge
+  function line(t){var m=/^(.*?)\s*\(by ([^()]{1,40})\)$/.exec(t);return '<li>'+App.esc(m?m[1]:t)+(m?' <span class="b plain by">'+App.esc(m[2])+'</span>':'')+'</li>'}
+  root.innerHTML='<div class="prose"><h1>Changelog</h1>'+days.map(function(e){return '<h2>'+App.esc(e[0])+'</h2><ul>'+e[1].map(line).join("")+'</ul>'}).join("")+'</div>';
 }});
