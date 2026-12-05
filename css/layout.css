@@ -57,3 +57,6 @@
 ::view-transition-new(main){animation:vt-in .32s var(--ease) both}
 @keyframes vt-out{to{opacity:0;transform:translateY(-6px);filter:blur(3px)}}
 @keyframes vt-in{from{opacity:0;transform:translateY(10px);filter:blur(4px)}}
+/* the sky keeps animating live during page changes: only the page content cross-fades, not a frozen snapshot of the sky */
+::view-transition-old(root){display:none}
+::view-transition-new(root){animation:none}

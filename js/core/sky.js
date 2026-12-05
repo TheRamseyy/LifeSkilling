@@ -91,23 +91,33 @@ document.documentElement.classList.add("has-sky");
 var SCALE=.5;// render size relative to the screen; the soft look hides the low resolution
 function size(){cv.width=Math.max(160,Math.round(innerWidth*SCALE));cv.height=Math.max(120,Math.round(innerHeight*SCALE));gl.viewport(0,0,cv.width,cv.height);draw(last)}
 function rgb(hex){var n=parseInt(hex.slice(1),16);return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]}
-var cur=[rgb("#5CE1E6"),rgb("#B9A4FF")],goal=cur.map(function(c){return c.slice()});
+var cur=[rgb("#5CE1E6"),rgb("#B9A4FF")],from=null,goal=null,t0=0,DUR=1200;// colour fade: from -> goal over DUR ms
 var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,start=performance.now(),last=0,prevT=0,raf=0;
 function draw(ms){
-  for(var k=0;k<2;k++)for(var i=0;i<3;i++)cur[k][i]+=(goal[k][i]-cur[k][i])*.06;
+  if(goal){
+    // timed and eased, so a slow page render cannot make it jump; starts on the first frame after the call
+    if(!t0)t0=ms;
+    var p=Math.min(1,(ms-t0)/DUR),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+    for(var k=0;k<2;k++)for(var i=0;i<3;i++)cur[k][i]=from[k][i]+(goal[k][i]-from[k][i])*e;
+    if(p>=1)goal=null;
+  }
   gl.uniform2f(U.res,cv.width,cv.height);gl.uniform1f(U.t,reduce?40:(ms-start)/1000+40);
   gl.uniform3fv(U.c1,cur[0]);gl.uniform3fv(U.c2,cur[1]);
   gl.drawArrays(gl.TRIANGLES,0,3);
 }
 function frame(ms){
   raf=0;if(document.hidden)return;
-  if(ms-prevT>=33){prevT=ms;last=ms;draw(ms)}// about 30 frames a second
-  var moving=Math.abs(goal[0][0]-cur[0][0])+Math.abs(goal[0][1]-cur[0][1])+Math.abs(goal[0][2]-cur[0][2])>.005;
-  if(!reduce||moving)raf=requestAnimationFrame(frame);
+  // every frame while the colour changes, otherwise about 30 frames a second to save battery
+  if(goal||ms-prevT>=33){prevT=ms;last=ms;draw(ms)}
+  if(!reduce||goal)raf=requestAnimationFrame(frame);
 }
 function go(){if(!raf)raf=requestAnimationFrame(frame)}
-// Change the aurora colours; it fades to them over about a second
-App.sky.tint=function(a,b){goal=[rgb(a),rgb(b||a)];go()};
+// Change the sky colours; they fade over 1.2 seconds
+App.sky.tint=function(a,b){
+  var g=[rgb(a),rgb(b||a)];
+  if(String(g)===String(goal||cur))return;// already there or on the way
+  from=cur.map(function(c){return c.slice()});goal=g;t0=0;go();
+};
 addEventListener("resize",size);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)go()});
 size();go();
